@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tehnologia în viața noastră - Fișă Interactivă B1</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f4f7f6; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #2980b9; margin-top: 25px; font-size: 1.2rem; }
+        .instruction { font-style: italic; color: #7f8c8d; margin-bottom: 15px; }
+        input[type="text"], textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; font-size: 1rem; }
+        .image-container { text-align: center; margin: 20px 0; }
+        .support-img { max-width: 100%; border-radius: 8px; border: 3px solid #eee; }
+        button { background-color: #3498db; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: background 0.3s; }
+        button:hover { background-color: #2980b9; }
+        #result-area { display: none; margin-top: 20px; padding: 20px; border-radius: 8px; background-color: #e8f6f3; border: 1px solid #27ae60; }
+        .correct { color: #27ae60; font-weight: bold; }
+        .wrong { color: #e74c3c; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Tehnologia în viața noastră</h1>
+    <p><strong>Nivel:</strong> B1 (L2) | <strong>Public:</strong> Elevi 16 ani</p>
+    
+    <div id="quiz-form">
+        <h2>1. Sinonime în context</h2>
+        <p class="instruction">Înlocuiește cuvântul <strong>„Evoluția”</strong> din textul de mai sus cu cel corect din listă:</p>
+        <input type="text" id="ex1" placeholder="Scrie sinonimul aici...">
+
+        <h2>2. Formarea cuvintelor</h2>
+        <p>Această aplicație este foarte <input type="text" id="ex2" style="width: 150px;" placeholder="utilitate"> pentru școală.</p>
+
+        <h2>3. Corectarea erorilor</h2>
+        <p class="instruction">Corectează enunțul: „Ecranele telefoanelor <strong>este</strong> dăunătoare.”</p>
+        <input type="text" id="ex5" placeholder="Scrie varianta corectă a verbului...">
+
+        <h2>4. Analiza impactului social</h2>
+        <div class="image-container">
+            <img src="https://images.squarespace-cdn.com/content/v1/5e396ed690189a5089311025/1612454508975-A0F4O7V9B9P2Y8K3X3X3/social-media-prison.jpg?format=1000w" alt="Social Media Cage" class="support-img">
+            <p class="instruction">[Imagine suport: Colivia Digitală]</p>
+        </div>
+        <p>De ce crezi că autorul a ales să deseneze o colivie din butoane de „Like”?</p>
+        <textarea id="ex10" rows="4" placeholder="Răspunsul tău argumentat..."></textarea>
+
+        <br><br>
+        <button onclick="checkAnswers()">Finalizează și Vezi Punctajul</button>
+    </div>
+
+    <div id="result-area">
+        <h2 id="score-display"></h2>
+        <div id="key-content"></div>
+        <br>
+        <button onclick="downloadPDF()" style="background-color: #27ae60;">Descarcă Răspunsurile PDF</button>
+    </div>
+</div>
+
+<script>
+    const correctAnswers = {
+        ex1: "progresul",
+        ex2: "utilă",
+        ex5: "sunt"
+    };
+
+    function checkAnswers() {
+        let score = 0;
+        let total = 3; // Doar cele cu verificare automata
+        
+        if(document.getElementById('ex1').value.toLowerCase().trim() === correctAnswers.ex1) score++;
+        if(document.getElementById('ex2').value.toLowerCase().trim() === correctAnswers.ex2) score++;
+        if(document.getElementById('ex5').value.toLowerCase().trim() === correctAnswers.ex5) score++;
+
+        document.getElementById('result-area').style.display = 'block';
+        document.getElementById('score-display').innerText = `Punctaj automat: ${score} din ${total}`;
+        
+        document.getElementById('key-content').innerHTML = `
+            <h3>Cheia exercițiilor:</h3>
+            <ul>
+                <li>Ex 1: <strong>${correctAnswers.ex1}</strong></li>
+                <li>Ex 2: <strong>${correctAnswers.ex2}</strong></li>
+                <li>Ex 3: <strong>${correctAnswers.ex5}</strong></li>
+                <li>Ex 4 (Eseu): Va fi evaluat de profesor.</li>
+            </ul>
+        `;
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    async function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFontSize(18);
+        doc.text("Fișă de lucru: Tehnologia în viața noastră", 20, 20);
+        
+        doc.setFontSize(12);
+        doc.text(`1. Sinonim ales: ${document.getElementById('ex1').value}`, 20, 40);
+        doc.text(`2. Formare cuvânt (utilitate): ${document.getElementById('ex2').value}`, 20, 50);
+        doc.text(`3. Corectare verb (este): ${document.getElementById('ex5').value}`, 20, 60);
+        doc.text(`4. Analiza imagine:`, 20, 70);
+        
+        const splitText = doc.splitTextToSize(document.getElementById('ex10').value, 170);
+        doc.text(splitText, 20, 80);
+        
+        doc.text(`Punctaj automat obținut: ${document.getElementById('score-display').innerText}`, 20, 150);
+
+        doc.save("Fisa_Tehnologie_B1.pdf");
+    }
+</script>
+
+</body>
+</html>
